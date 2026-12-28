@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TomoRise | Lesson Memo</title>
+  <style>
+:root {
+  --brand: #1264e8;
+  --blue: #0759d6;
+  --blue-bg: #edf4ff;
+  --yellow: #ffe538;
+  --yellow-bg: #fff8d1;
+  --navy: #14213d;
+  --muted: #52637a;
+  --line: #dfe7f2;
+  --canvas: #f6f8fc;
+  --green: #196347;
+  --green-bg: #e7f6ee;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+[hidden], .symbols { display: none !important; }
+body { margin: 0; min-height: 100vh; color: var(--navy); background: var(--canvas); font: 15px/1.45 "Avenir Next", system-ui, sans-serif; }
+body[data-view="parent"] { background: linear-gradient(180deg, #fff9db, var(--canvas) 470px); }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #5e9bf8; outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1 { font-size: clamp(32px, 4vw, 46px); font-weight: 750; letter-spacing: -.045em; line-height: 1.12; }
+h2 { font-size: 19px; letter-spacing: -.025em; line-height: 1.25; }
+.icon { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.shell { width: min(1136px, calc(100% - 64px)); margin-inline: auto; }
+.topbar { background: white; border-bottom: 1px solid var(--line); }
+.topbar-inner, .demo-inner, .brand, .identity { display: flex; align-items: center; }
+.topbar-inner { justify-content: space-between; min-height: 69px; gap: 16px; }
+.brand { gap: 18px; font-weight: 650; font-size: 14px; }
+.brand img { object-fit: contain; display: block; }
+.brand span { padding-left: 18px; border-left: 1px solid var(--line); }
+.identity { gap: 9px; font-size: 13px; font-weight: 650; }
+.avatar { display: inline-grid; place-items: center; flex: none; border-radius: 50%; font-weight: 740; }
+.avatar.small { width: 33px; height: 33px; background: var(--blue-bg); color: var(--blue); font-size: 12px; }
+.avatar.student { width: 52px; height: 52px; background: var(--yellow); font-size: 17px; }
+.demo-bar { border-bottom: 1px solid #dce6f3; background: #edf2f9; }
+.demo-inner { min-height: 55px; gap: 16px; }
+.demo-label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 650; }
+.demo-label i { background: var(--yellow); box-shadow: 0 0 0 2px #fff7bd; width: 7px; height: 7px; border-radius: 100%; }
+.view-switch { display: flex; align-items: center; gap: 2px; border: 1px solid #dde6f3; border-radius: 9px; background: #e5ecf6; padding: 3px; }
+.view-switch button { border: 0; border-radius: 6px; background: transparent; padding: 5px 13px; font-size: 13px; color: var(--muted); font-weight: 650; white-space: nowrap; }
+.view-switch button:hover { color: var(--blue); background: #f5f9ff; }
+.view-switch button[aria-current] { color: var(--blue); background: white; box-shadow: 0 1px 4px #1a3a6817; }
+.reset { margin-left: auto; }
+.page { padding: 26px 0 8px; min-height: 64vh; }
+.breadcrumb { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+.breadcrumb span { margin: 0 6px; }
+.page-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-bottom: 23px; }
+.page-heading p, .muted { color: var(--muted); }
+.page-heading p { margin-top: 6px; }
+.button, .link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; text-decoration: none; }
+.button { min-height: 41px; padding: 8px 14px; border: 1px solid #d5e0ee; border-radius: 9px; background: white; font-size: 13px; }
+.button:hover { background: #f5f9ff; border-color: #a6c3eb; }
+.button.primary { background: var(--blue); border-color: var(--blue); color: white; }
+.button.primary:hover { background: #064abe; }
+.button .icon, .link .icon, .badge .icon { width: 16px; height: 16px; }
+.link { background: transparent; border: none; padding: 4px 0; font-size: 13px; color: var(--blue); }
+.link:hover { text-decoration: underline; }
+.lesson-banner { display: grid; grid-template-columns: 1fr minmax(180px, .7fr) auto; gap: 20px; align-items: center; margin-bottom: 21px; padding: 17px 22px; border: 1px solid #d3e3fb; border-radius: var(--radius); background: linear-gradient(100deg, #eaf3ff, #f6faff); }
+.lesson-person, .lesson-date { display: flex; align-items: center; gap: 12px; }
+.lesson-person p, .lesson-date small { font-size: 13px; color: var(--muted); }
+.lesson-date .icon { color: var(--blue); }
+.lesson-date strong, .lesson-date small { display: block; }
+.lesson-date strong { font-size: 14px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; width: fit-content; background: #eef2f7; color: #465a74; padding: 4px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.badge.green { color: var(--green); background: var(--green-bg); }
+.badge.blue { color: var(--blue); background: var(--blue-bg); }
+.badge.gold { color: #6c5103; background: var(--yellow-bg); }
+.teacher-layout { display: grid; grid-template-columns: minmax(0, 2.22fr) minmax(280px, 1fr); gap: 21px; align-items: start; }
+.stack { display: grid; gap: 16px; }
+.card { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: white; box-shadow: 0 2px 5px #192d4c05; }
+.card-head { display: flex; gap: 12px; align-items: center; padding: 18px 21px 14px; border-bottom: 1px solid #edf1f6; }
+.card-head p { margin-top: 3px; color: var(--muted); font-size: 13px; }
+.icon-tile { width: 37px; height: 37px; flex: none; border-radius: 10px; display: grid; place-items: center; }
+.icon-tile.blue { background: var(--blue-bg); color: var(--blue); }
+.icon-tile.yellow { background: var(--yellow-bg); color: #59450a; }
+.card-body { padding: 17px 21px 20px; }
+.field { display: grid; gap: 6px; }
+.field label, .field-label, .check-control { font-size: 14px; font-weight: 700; }
+.lesson-material { border-top: 1px solid var(--line); padding-top: 16px; }
+.lesson-material summary { cursor: pointer; color: var(--blue); font-size: 13px; font-weight: 650; }
+.material-change-fields { margin-top: 10px; }
+.material-feedback { gap: 9px; }
+.field small { margin-left: 4px; color: var(--muted); font-weight: 500; font-size: 12px; }
+.required { color: var(--blue); }
+.field textarea, .field input, .field select { width: 100%; min-width: 0; min-height: 41px; padding: 9px 11px; border: 1px solid #d7e1ee; border-radius: 8px; background: #fcfdff; color: var(--navy); font-size: 14px; }
+.field textarea { resize: vertical; min-height: 65px; }
+.field textarea::placeholder, .field input::placeholder { color: #596b84; }
+.material-preview, .private { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.material-preview { padding: 10px 12px; color: #254367; border-radius: 9px; background: var(--blue-bg); }
+.material-preview strong, .material-preview small { display: block; }
+.material-preview small { color: var(--muted); }
+.private { color: var(--muted); }
+.private .icon { width: 15px; }
+.check-control { display: flex; align-items: center; gap: 8px; min-height: 25px; cursor: pointer; }
+.check-control input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+.form-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px; background: white; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; }
+.form-actions > span { margin-inline: 6px; }
+.actions, .example-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.context-card { padding: 19px; }
+.context-card h2 { font-size: 17px; }
+.next-date { display: flex; gap: 7px; align-items: center; color: var(--muted); margin: 6px 0 18px; font-size: 13px; }
+.next-date .icon { width: 15px; height: 15px; }
+.progress-line { border-left: 2px solid #dce8fa; margin-left: 5px; display: grid; gap: 14px; }
+.progress-step { position: relative; padding-left: 16px; }
+.progress-step i { position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; border: 2px solid #afc6e8; border-radius: 50%; background: white; }
+.progress-step.next i { background: var(--brand); border-color: var(--brand); box-shadow: 0 0 0 3px #e3efff; }
+.progress-step strong, .progress-step small { display: block; }
+.progress-step strong { font-size: 14px; overflow-wrap: anywhere; }
+.progress-step small, .progress-step p { color: var(--muted); font-size: 12px; }
+.next-link { margin: 13px 0 0; }
+.outcomes { margin-top: 8px; }
+.outcomes > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; font-size: 13px; }
+.outcomes > div + div { border-top: 1px solid #edf1f6; }
+.outcomes > div:last-child { padding-bottom: 0; }
+.example { padding: 15px 18px; background: #fffbea; border: 1px solid #f0e4af; border-radius: var(--radius); }
+.example p { margin: 3px 0 10px; font-size: 13px; color: #595138; }
+.example .button { min-height: 33px; font-size: 12px; padding: 5px 9px; }
+.footer { padding: 20px 0 30px; color: var(--muted); font-size: 12px; }
+.notice { border-radius: 10px; padding: 11px 13px; background: var(--blue-bg); font-size: 13px; overflow-wrap: anywhere; }
+.notice p { margin-top: 4px; }
+.back { margin-bottom: 14px; }
+.recap-wrap { width: min(720px, 100%); }
+.recap-page { width: min(1024px, 100%); margin-inline: auto; }
+.recap-page .back { min-height: 34px; }
+.recap-report { --recap-gap: 20px; display: grid; gap: var(--recap-gap); }
+.recap-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; min-height: 210px;
+  padding: 30px clamp(22px, 4vw, 42px); border-radius: 22px; color: white;
+  background: radial-gradient(ellipse at 89% 70%, #1461dc 0, transparent 65%), linear-gradient(112deg, #14213d 12%, #174681 100%);
+}
+.recap-hero-copy { position: relative; z-index: 1; }
+.recap-class {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  color: #243755; background: #fff4b7; font-size: 12px; font-weight: 700;
+}
+.recap-title { margin: 10px 0 4px; font-size: clamp(34px, 5vw, 53px); font-weight: 700; line-height: 1.08; letter-spacing: -.04em; }
+.recap-hero p { color: #ecf4ff; font-size: 16px; font-weight: 500; }
+.recap-art {
+  position: absolute; right: 6%; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 204px; aspect-ratio: 1;
+  border: 1px solid #aacdff55; border-radius: 50%; box-shadow: 0 0 0 23px #b6d1ff15, 0 0 0 46px #b6d1ff12;
+}
+.recap-art::after {
+  content: ""; position: absolute; top: 25px; right: 13px;
+  width: 10px; height: 10px; border-radius: 50%; background: #ffdf56;
+}
+.recap-art span {
+  display: grid; place-items: center; width: 96px; aspect-ratio: 1;
+  border-radius: 25px; transform: rotate(-11deg); color: #17366d; background: #ffe568;
+  box-shadow: 8px 10px #0a2e7866;
+}
+.recap-art .icon { width: 49px; height: 49px; stroke-width: 1.45; }
+.recap-layout { display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(240px, 1fr); gap: var(--recap-gap); align-items: start; }
+.recap-copy { display: grid; gap: 14px; }
+.recap-copy h2, .recap-details h2 { margin: 0 0 9px; font-size: 21px; font-weight: 700; }
+.recap-learning, .recap-feedback, .recap-details { padding: 22px; }
+.recap-copy p { font-size: 15px; line-height: 1.6; }
+.recap-copy p, .cs-detail dd, .notice p { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+.recap-feedback figure, .recap-feedback blockquote { margin: 0; }
+.recap-feedback figure { margin-top: 11px; }
+.recap-feedback blockquote { padding: 11px 14px; border-left: 3px solid #8bb7fa; border-radius: 0 10px 10px 0; background: var(--blue-bg); }
+.recap-feedback blockquote p { color: #213d65; }
+.recap-feedback figcaption { display: flex; align-items: center; gap: 9px; margin-top: 13px; font-size: 13px; font-weight: 700; }
+.recap-feedback figcaption small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; }
+.recap-practice { display: flex; align-items: flex-start; gap: 12px; padding: 17px 20px; background: #fffae1; border: 1px solid #f0e4ab; border-radius: var(--radius); }
+.recap-practice h2 { margin-bottom: 4px; }
+.recap-practice p { color: #53492d; }
+.recap-details dl > div { display: flex; align-items: flex-start; gap: 11px; padding: 13px 0; }
+.recap-details dl > div + div { border-top: 1px solid #e9eef5; }
+.recap-details dl > div:last-child { padding-bottom: 0; }
+.recap-details .icon { color: var(--blue); margin-top: 2px; }
+.recap-details dt { color: var(--muted); font-size: 13px; }
+.recap-details dd { font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+.recap-details dd small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+.past-tab { border-bottom: 3px solid var(--brand); width: fit-content; color: var(--blue); padding: 0 3px 8px; font-weight: 700; }
+.past-card { padding: 18px; }
+.past-meta { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile { display: flex; gap: 10px; align-items: center; min-width: 0; text-align: left; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); }
+.tile.open { background: var(--blue-bg); border-color: #cbddf9; color: var(--blue); }
+.tile.open:hover { background: #e3eeff; }
+.tile > span { flex: 1; }
+.tile strong, .tile small { display: block; }
+.tile small { font-size: 12px; color: var(--muted); }
+.cs-panel { width: min(820px, 100%); }
+.cs-content { padding: 20px; }
+.empty-state { text-align: center; padding: 35px 20px; }
+.empty-state .icon-tile { margin: 0 auto 10px; }
+.empty-state p { margin-top: 6px; }
+.cs-detail { padding: 14px; border-radius: 10px; background: var(--canvas); }
+.cs-detail dt { font-weight: 700; font-size: 14px; }
+.cs-detail dd + dt { margin-top: 12px; }
+.dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+dialog { width: min(calc(100% - 28px), 570px); max-height: 88vh; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--navy); box-shadow: 0 20px 80px #162c5240; }
+dialog::backdrop { background: #11284d79; }
+dialog h2 { margin-bottom: 6px; font-size: 23px; }
+dialog > div > .muted { margin-bottom: 14px; }
+dialog.recap-dialog { width: min(calc(100% - 28px), 1024px); background: var(--canvas); }
+.recap-dialog #dialog-title { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+.toast { position: fixed; bottom: 18px; left: 50%; z-index: 2; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); padding: 10px 15px; border-radius: 9px; color: white; background: var(--navy); box-shadow: 0 5px 20px #172c5333; font-weight: 650; font-size: 13px; }
+.toast:empty { visibility: hidden; }
+
+@media (max-width: 820px) {
+  .shell { width: calc(100% - 36px); }
+  .teacher-layout { grid-template-columns: minmax(0, 1fr); }
+  .context { grid-row: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .context .example { grid-column: 1 / -1; }
+}
+@media (max-width: 660px) {
+  .recap-layout { grid-template-columns: 1fr; }
+  .recap-report { --recap-gap: 14px; }
+  .recap-hero { min-height: 160px; }
+  .recap-art { width: 132px; right: 1%; opacity: .76; }
+  .recap-art span { width: 62px; border-radius: 17px; }
+  .recap-art .icon { width: 33px; height: 33px; }
+  .recap-art::after { top: 12px; width: 7px; height: 7px; }
+  .recap-learning, .recap-feedback, .recap-details { padding: 17px; }
+}
+@media (max-width: 520px) {
+  .shell { width: calc(100% - 28px); }
+  .topbar-inner { min-height: 56px; }
+  .brand { gap: 9px; font-size: 12px; }
+  .brand img { width: 99px; height: auto; }
+  .brand span { padding-left: 9px; }
+  #profile-name, .demo-label { display: none; }
+  .demo-inner { gap: 9px; }
+  .view-switch button { padding-inline: 8px; }
+  .page { padding-top: 19px; }
+  .page-heading { flex-wrap: wrap; }
+  .page-heading p { font-size: 14px; }
+  .lesson-banner { grid-template-columns: 1fr auto; padding: 12px; gap: 10px; }
+  .lesson-date { grid-column: 1 / -1; grid-row: 2; }
+  .avatar.student { width: 39px; height: 39px; font-size: 13px; }
+  .context { grid-template-columns: 1fr; grid-row: auto; }
+  .context .example { grid-row: 1; }
+  .card-head, .card-body { padding-inline: 14px; }
+  .form-actions { flex-wrap: wrap; }
+  .tiles { grid-template-columns: 1fr; }
+  .recap-hero { padding: 20px; }
+  .recap-art { right: -34px; opacity: .57; }
+  .recap-art span { width: 48px; border-radius: 13px; }
+  .recap-art .icon { width: 26px; height: 26px; }
+  .recap-dialog { padding: 13px; }
+}
+
+</style>
+</head>
+<body data-view="teacher">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-2v15c3 0 6 0 9 2 3-2 6-2 9-2V4c-3 0-6 0-9 2zm0 0v15"/></symbol>
+    <symbol id="icon-note" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></symbol>
+    <symbol id="icon-bubble" viewBox="0 0 24 24"><path d="M20 11a7 7 0 0 1-7 7H9l-5 3v-6a5 5 0 0 1-1-4 7 7 0 0 1 7-7h3a7 7 0 0 1 7 7zM8 11h7"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-pencil" viewBox="0 0 24 24"><path d="m15 5 4 4m-15 7-1 5 5-1L20 8a2.8 2.8 0 0 0-4-4z"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-next" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-back" viewBox="0 0 24 24"><path d="M20 12H5m6 6-6-6 6-6"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="icon-inbox" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3zm0 0h6l1 2h4l1-2h6"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTQwIiBoZWlnaHQ9IjI1IiB2aWV3Qm94PSIwIDAgMTQwIDI1IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIj4KPHJlY3Qgd2lkdGg9IjEzOS44NTkiIGhlaWdodD0iMjUiIGZpbGw9InVybCgjcGF0dGVybjBfMzRfNDMpIi8+CjxkZWZzPgo8cGF0dGVybiBpZD0icGF0dGVybjBfMzRfNDMiIHBhdHRlcm5Db250ZW50VW5pdHM9Im9iamVjdEJvdW5kaW5nQm94IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIj4KPHVzZSB4bGluazpocmVmPSIjaW1hZ2UwXzM0XzQzIiB0cmFuc2Zvcm09InNjYWxlKDAuMDAxNjEwMzcgMC4wMDkwMDkwMSkiLz4KPC9wYXR0ZXJuPgo8aW1hZ2UgaWQ9ImltYWdlMF8zNF80MyIgd2lkdGg9IjYyMSIgaGVpZ2h0PSIxMTEiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiIHhsaW5rOmhyZWY9ImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBbTBBQUFCdkNBTUFBQUNKZ2dldUFBQURBRkJNVkVWTWFYRUFmLzhBQVA4QVl2RUFaUElBWXZFQVl2RUFZdklBZi84QVkvSUFZL0FBWXZBQVl2RUFZL0VBWXZFQVl2SUFZdklBWS9FQVkrZ0FadklBWWZBQVkvRUFYdXdBWXZFQVkvRUFadkFBWVBJQVl2RUFZdklBWU84QVZmOEFiZjhBWXZFQVl2SUFZdkVBWS9JQVl2RUFZdklBWXZJQVkvSUFZL0VBWlBJQVl2SUFWZjhBVmY4QVl2SUFZdkVBWXZRQVl2SUFZdklBWC84QVkvSUFZdkVBWS9JQVkvRUFZdkVBWS9FQVl2SUFZdk1BWXZJQVkvRUFZdklBWXZJQVl2RUFZdkgvN0Q4QVkvRUFZdklBWmZNQVl2SUFZdklBWS9BQVl2SUFZdkVBWXZFQVlQVUFZdklBWS9FQVl2SUFZL1FBWS9FQVp2OEFZdklBWS9FQVpQQUFaUFVBWS9JQVl2RUFZZkVBWXZNQVl2TUFZL0VBWS9FQVkvSC82anNBWS9FQVl2TC8vMGNBWXZJQVl2SC82anNBWnVVQVl2SUFZL0lBWWZFQVl2SUFZL0lBWXZJQVkvQUFZdkwvNmp3QVkvTC8vd0FBWWZNQVkvSUFZdklBWXZJQVkvSUFZL1AvNnp2LzN6OEFaUElBWS9JQVkvRUFZL0wvNkRrQVl2RUFZL0lBWnU0QVl2RUFZdkVBWS9MLzhEc0FZdkwvNnpzQVkvTC82enNBWXZFQVlmTUFZdkVBWWZMLzdUei80emYvNnpzQVkvSUFZdkVBWXZFQVkvQUFZdklBWS9MLzZqd0FZL0FBWlBQLzZqd0FZdkVBWXZMLzZ6di82anovNmp6Ly93RC82anNBWVBFQVl2SUFZL0lBWS9MLzZqc0FZL0wvNmp6LzZqc0FZdlAvNnp2LzZ6di82anNBWXZFQVl2TC82andBWS9ILzZ6di82enYvNnp6LzZ6c0FZL1AvNnp6LzZ6c0FZL0gvNmpzQVl2SUFZL0gvNmp2LzZqdi82enovNmp2LzZ6di82ai8vNnp3QVl2SC82enYvN0RyLzZ6c0FZdkgvNnp6LzdEbi82anNBWXZILzVqei82RVAvOFRYLzZ6ei82anNBWS9ILzZqMy83RHYvNmp6LzZ6di82enYvNnp6LzZqdi82enYvNnp2LzdUdi82enovNmp2LzZqdi83RHYvNnp6LzZ6di82enYvNnp2LzZ6di8veXIvNnp2LzdEci82enYvN0R2LzZqei82andBWS9ILzZ6di82andBWlBMLzdEMy82enYvNkR6LzZqdi82ajMvNnp6LzZ6di82enovNmp2LzZqei82anYvNnp2LzZqei82enNBWS9MLzZ6eUc3ZmR0QUFBQS9uUlNUbE1BQWdIN1ptQ3RwZ1I1TWtiOTk2aGx4K1VMS0NIK0RmbjhFQk52ZHg4R0IwM3U1T0RuNHR6d01CMVNBd21LNmk1MTh3aVFoTTdWaDhTMlFiTTVuOG5SWVJ3bXBCWDFZelYvTjRJYWtseDhHRXdGekt3akhQSy9YbGMvYklqQi9hckdBOHZXMVFxTjJVbFE5S0ZaN2RpN0FVU2lLYmp4RjdjSVQ3R0EzUmF3aXcvcmw3UVIzdlE5K05jc216d09DWGVkbWNKRmVtazZFaXQrdmJmUzh1NEN5U1ZvN0dmeE8vNDlReCtuY0hLVHVxa3pUSS9lVmVHdGxaVnFjWW43UVMyZkJzM1VhQ2hieitrYVZwUVZDeE9aU0x3bFhaanNxOEs5MnBzcVVlT2lYM1RGV2JUbkJvQkY2emZrakhPRmYxUTJrU0hYR0lQQjludUdZV3l5WkladjJpRUFBQUFKY0VoWmN3QUFDeE1BQUFzVEFRQ2FuQmdBQUJpZ1NVUkJWSGljN1oxM2VCVmx2c2ZmY3c2U0VFNDB4dlJPU0U4SUNVbElJRUZpR2lHa1VWTXg5RkNYamtJUUVGQTZHTXFLNElJZ1VnUUJSVndVVVFRVjI5cldCMWV2cnV2cXVoYmN1OTY3NnE3ZVo4NTlUazZidDg0N0xab3duLzh5L1V5Kzg1WmZld0ZRejhRVFU5Wi9mR2F0QmxjeU1KQmcvMVdiblEvZU1ONlVnZTU4MGlFMm0rMmkvcmN5dU82NXc2bTJleWRlOTYvQ1FIZW1PTlZtKzVmKzl6SzQzdm1OUzIyMy9kSlBZdEQ5TWRSbTBIa1lhalBvUEF5MUdYUWVodG9NT2c5RGJRYWRoNkUyQTAzWWV2UTVhZmVub1RZRExmajVFWnZ0d3BtL1NSeGxxTTFBQS83aU1OcmVjYWRtYWp0Ni9OS3BuMS9RNHRrTXVobHI3N1Z4eVkxZmJkdU8yQS83ZEl1V1QyblFQWGpDcFNJSnVYR3I3UUhuY2U5cCs1d0czWUcvMnZqazlxRHJxRGY1eEdiN2NhdldqMnJRNVhuSnhpZTNQenVQK1hnZW45aHN0bmUxZjFpRHJzNW5mSEo3L0lMamtCTzhZanRpQkpVYllMdzVoVTl1bjZ6dkdJM040eFNiN1UvR3V6YkFlY005SkxQWmJLZm9vNjEzdnovKzNWSEFLN1pIL3N0NDF3WXE1Q2JGTnRGbDdtWHIwdUQ2NVM1eFozcGM2VlVNc1JuSWw5dHZnV3F4L1U3aE5ReXVPN2w5b2VnS1g5MXVpTzNYZ2hsMEhibDlvK2dDSDZvVTI0eGw2WUpzTFBHYmtrQzNJOW1IUXYrQWtwR1NaeDlyU1JkbWp0OFZCYnFHM0Y1V2RQNzdxc1FXdWtoUWlEWFhCTG9UNXNKVzV2ZVZNQ2pyYkJqOTlEUXY1NEdUaTBCWGtOdVRFc0VnRkg2dlJteHB0eW9WbXlBSVdhQWJZWnJGODRYbGxDZFRUczkzSHhSSE9lUlh3bDBQMmNYeTFQUEt6bjVaVFRmYXJFSnNnckFEZEI5NmNmN21rRUc5U2FjL0l6cGtML2hWTS9HMXR5NisrQWVGSis5M2xHNTRSSW5ZZ254VnFXMDg2RFlFamVQLzJkczNZNmViWThVSCtJRHV5OSsrM1dlN2NNZExTazZkb1Vwc1FrZ282QzdNa1BYRGk0T1EwNU9nM2VXZ096UHhWWVVONHpWMWFoTzZ6N3owdkx3ZnZudzRmSG9LdEhjVzZJck1lK20xYmUvZGNlbC9uOXozMUFlWGZyajR4U2VQYXh3Ry9waWhOcG5ETmhmQlMwRjNVdHU4eHg4NHRjK0dzdjdUTTMrWFNwdVJ3VkoxYXV0R1BXa3Z1Yjg5T0lYZWsxYURyc1ZYVDMrTUtjMGQ1SEgxSTYyYU9KV3poRHB3L2FwTnNCU0lUamZIZDlrQnhwWVRZdThwaWMrZmZWU2JXNm16Z013SDE3SGFoSGl4cmZlUWFFYys2RHBzMllaM29EaTNYMVUwQ1VVWm9NYTZPdzFjMTJvVGxvbk9ONjF3YjQ0ZEFib0tkejd3T3hzZkZ5NXFVYXhTaGVjcTI5U2QxWlo1ZVpTYm5PVjlpSzlBYk9lTkh1TGNlQ1VBZEJXZWVOTEd6NzFmYURGK203SHNidmxTQzRuZjFCK0E3cXMyUy9rQWVIL0owazJaMkZ1NEFuMXZtNzFpUSthOFUrZ051Z2hySGNYcStibWswTnZGSnEzeEN2SmF2WGFuZ3U1TkwvZ0hQMFk0SkRRYm0xTkI4OUl1eG5QMGVTaU45ZHYyNi9Fa05ZdWhsenFoTy9XWlBHcnJTLzdCdDJ4QTFMWUNkRlhtL1ZzVUZzblA3NVg2VjVuc2hWNXFCcmpPMUxhQ2N0VDlRMkcxQlhkVmcrT2RyaXhsdVR5b2tURUV3aFdzNWFBSCtIVmdxaW5hR0JEZENXcTdrWFpZY2lJc3R5clFKVm5iRVhXa2lNOGxCMi92UHZjL1hVQnRZYlVaSzlzcksyWXZKTzhlbGoyaFk1d2VrakNrSWUyWFVodTRDVlpiSmZqVmNkdkxQejJ2bjloc3RuMy9aRjc3T2Z1MTMzKzNFOVMycExFd2ZHZDJ4TUd6L1pFWkhZR3dsRjFWb3JERG9GMStWdmVvYWRvWTlHaFRGVFJ4U1Z4Wnd2bElBL3FmUFJpUnZUTzhzSEdKSm1yelhnNGRtQ2ZlWng2emJpUDdod2NkOEdrczJEM0NIOGdqdFdocGorcm01dXBEUzR1a1ptc1R2N0dYVmpqMVBIZGlxUUs1UFU2LzlLUE9lZTduLzlKWGJaRk5vMFdXRk92UXJGcFdseGZhYnJFM1U3UEdPdjZNN2pVSHVxSFZLeEk2ZkhnTzNLUUlRbWE0OUN3NU9pWnJxRnZDZ25EMzZHZVNWYXNOVkVBSGp2UGt2ZmhYMjJQY1ppNmdtTnNHSE11dWkzTi9UNk4zSHViTW1ERVZsRzhYellWOTg5cUdzODU4MXZIZnZ2QTB2VWJSMWs5VmljMW0rNUxXY3YzaDI0NnlEbmFlQnZxcExicStUdlJ2ZFRKbk5kVmZXRFBaZVV6OEFmdWZQZ094azBzUGV0NnBlYWRkbWlqakpacTNwTlc0U2RaYVZ4K3RVbTJINFN1NkE5MGlMenUzWk1hUUh1WjFaTUFuQ0gxektVTUdNWkZ0ZmZGZmZrOUZEZTM0Tjl6LzduMC9VOVpGMis5T0xWRE1CM2VSTGp6djVhODloendKOUZMYjFIQW9jdFZENENDeDU5cURlYnY3a0ExUkFGUVJZd09LWGNsTEl5a1pBL0dzZEpQRGc4Z25DYkhoYWFyVUZnUmZ6dGs0ZzFVZTQwZ3c5cU9MV2dLSnI2ZWw0MXVqTTJZVzZUT3ozMklJM1BZVGlnTGFiRlArVGp6a0c5VmlzOW5lSnlqNW4xQ1QrUXJRU1cweGhNL1BUVDZwOHhKSGcyV0FROFIvaFNBc2NqUkRwaHRwMTQ3RGhuY3VhaFpRcm1rbjlpeFFvVFpRQ2gyNTBibDFwV2piWk5pZFlMNFdUSHNVeTBuR0VDNm9rcUkxTzhIOWlHZCtCSW5pL3doZDN0c2RCVXpWOGgvMHNxLytHYjd1S2FDTDJrSjdDa3dXMStQbmVEellnbUNaUUJWR3o0NGN6aXo2dFZzcDVxNTYyRGlOTVRwVWhkb2VobzRjNXRnWVBZNmFIZVJQYTJVN1NIQmVBR2M2Rk1TRXMzd3c0YVRiWUp2dCttZlJzcmkzZmFtRjJHeEhub0N1T25HYnE2eXZpN2VCSG1vYnptcllIQXlaaXA3RW15N3ROM3RZeWhyV0FhTkpqelRWNVIrbjAzZTRjclhCRFk2emVWMEhiV3dXSGI0cWovMG92djlOdklzNUFoOElJd1EybTVpNTdCMjhBaWNwei91VEptS3oyVjRSRndtOEU3M3FoYjhBUGRTMmxDY2NjeEl5bmpkSnZraHVadU9QRkRxQjQ3emdzMHJWTmhhK2tEUEdyUUhhNk9VNVBGVXl4c1pLc2hDekcwUVhQWEY3eXd2SFVWMzhnN1NRdDNvK0ZGMzFIOGkraDlnbU9hVnFLd3ZoZVNuQ0Juanc1aTFvUmp6V2JvNTFUWGZaaE55a1VHMHgwSUdCemlIYURkRFdualNEQ1JGTExYWVRxUWJSUlYwUVlhTHdHNlNkRWRYemUxT2JmdFRPa2VjOGw0VURsNzcrSTd0bXIxSzFOZkEyVXEwbE9xbE5DRWNlS1F3M3BwQUpyRmVtTnJpYmpnZHN0UzFrRFBUZEpLSW11cWwrbkQ5Q3FDTllrMTg0OFFpdGNYdGFNN0haYkpmY210b3YzcnorVy9tT2V5NjF6YWZPdFREODBuUlMyejN3MkNXTisvOGtCTTlYb3Jhd2NjU0JJMDF0ekZFbjJTTUJ4UUZMMHBNVXJYTFhoK0xKZ21kRmcwZmQxamd0ZU0xOTNWYzhHNi9LOVpIeXFtMnNuQ2pNZHAzVUpqUkN6N1JKeHBsekloV29yUksrUmdSYmJRSElmRHR6YmxaYmJ2dDIySWdpQ0FJOGFjbVY4U01vK1YyUC8rQVJnR2ZFZmxGTHNkaytjQnZkenJnMlBTanFYclZWbXpmbjJBSWZ6eFBWWm8zTmlXZDFPeUd4T2JHay9aQmZmTGFzUjhyemxxMjIzc2pZWVROYmJlWFE1c1hoVGh0WjFBeGtFbkNEK0I2RFpVMmlyQ1JEQ0FEZ3RhZWNDdmpSdmFyTG84N3E5RnJ4VjllRnR6aXl0cjU4VVdHd0pZZmFaR1krOXlsaHFTMm55ajY1ODUveER1WHNXMmZmYjkrZk1oN2JNMVQwU0dHd0xVeVM4elMxTGFLOGxtR0xLZjA0UlczUTQ2YTdMTUYyQmtQankrbWlQVUVTZGphVTVSUUQ4ZFlIT214Z0YxNUdmYWlhOGFuN3ltdS8rOUwyOVg4VXI1d2dyYllSeERJdEcvYk9xanlkQjd2WW5ReWhxMjFtRDdkVHRKWmtpeHRYNkQ1M0J1cjh0SXBlOWl6U2ZlZmtuYTZjdFJlTnVuVmNkd1JGYll2dDJzYXBRcnRBZDhFUHN0cFNaNHEzd29ZMWY5SERwb3RuMXYxSVR5cWtUNWk3aHlKRHNYVVA0cll6RDM1dzNCT3dzVlc3Q2FrVGNUQ0kzSG1vUExVUlRLZzU0YzZSa1BmZ1NqeGxKRENKcHJZNTRtRkxKRzR1VGhmWERCcUQrbVE5cm44ZjNDdVJXVG5ZMlYxR2h1ZXd2Z0FrTCtGR1FvUkpBV1lEc3lTejFaWXMzaGlIanVmclhlOG9zRUcwOVFCaDZ2VncrZTZPZldIMWV3bU9GMS9PZW5GLzFGcHN0cmVBTmtpcUxSSWJROTB6Vy93Nmw1eXpVQTMvaU5vczhNaGpET3Ayc2h5Rzl1OUdHbFZQeU1WbzlJNldjK0tnTnZQc2U3QURJbWtaZm43VEEwU01LYWpLYW1VbDFKTFZ0cEZkV0NCeWRZZHQvR0d4MkFqdHMzV2F5S3EyRVB1UmdyQUp5RjU3U0J1K3BJU1phSzQyWkc0bUNDdlE0Y002dEUrMDNrSldXeTV5WWoxeVhodWpNSjg0V1BzV2RIUjk5enJrVEgvTXAvdTZtdXpsdUZVU2Foc3UzamlKOEpwTDZyTnpxeUFMN1Zpc2FSdUhWQ2M4aG5Xb3Zvd0NyUjYyYUdyK2NFQ09NdEZjYlFQUWNLMSt1TjBuQUIwcnJTU3FMUjIxaDV2aC9NSTQxRjFnZ3IwRlpiUUJUeXNlMTJoQ0sxRWtwcWxRbTJpYVRWYmJRdkhHbVZ3Wk01ajFJeEVyUFJpSzllalg1TlF3MVpMM09rZHRzRjlRRUJhUUxoS0p0RzQzcDVMVTFnODdEMjdjS3JEOUI2SDlMaGVVQ1JuUXpTSEdJNkVHdVFibGFqc0hwTlFXSnJ0TXNSa2R0UVlUREJ5cGFCT2R3SEZsOEtJT2FwTVZvYXRjYmNqb3dZOGNFZHNZUXJURXdtckRBeTVEb1NFZlh1YTJKSkNrdGtiNFhpRmtPMVMwSDNrd0tWOXRlVkdTYWpQQlBVQ0ZkQnA5QVUrek5iSVlQWW9qQ2hoTWZQSGlRMmhja0FwdWYvS09Nejl0N1JTMW1XQTNRaUN0ME94OUFxbVpndFhtR3MySnVGbThuMUJVZVNCSmJSWHd2ZTZqUEZJU1BMcWJZMUtvdGduUUFJQmliME5jVUVNTENWNTBpR3prTHR2UkFVck5qT2J4a0YyRm10cFBZdDZqYi8vN3MzMnFoZmJnV3o4OXIrV1N5eEpxZzR2amlTTnNZTWI2a3Z5QnF0WG1SMUpiSHFkWm9KaG9RSkdydG5kZzNWRFUxb1NlbGpsa0IzUDFEc1I2SFNMTzdFZzcvTmhwaXNsdExwREIvdWRmUEs1WWNVY3VmZjgyR3FHcHQ5cktpUDh4eWNhdDFLU2Yyc3lsRkV1YXhKZHlreEsxV2JNUmV4eEZiVUZZN29zZ2xPYjNvQ2F4UkNIaGdpMnVIUWVxVGs1aStQWDZBSmxNUFBxc1ZJMUFBaitlT3VGMmczV2kyc1JSK0lMUTE4d1pEU1lrNjZlMlpQaE9wTVFuSjh0SkUyVlphaHVJalFscE1TQmt4NEIxVkpzUDhaMFZJUWZhNzdPcWQvVWFxZmlIRUNVTGJMMzB2Y3VWeXNXRnoxNVR0bnlNYXJVdDQwMFlUNE5ibkIzNnFXMCtkRkZmTE1yU0E1em9rQzliYmI3bjhUV3ZhR29MbzJTakNVTGZsWVFlb1JZNXlLdHB5RUFlSHozWHBCUm4vOUczZU9jTlU3WVJzL282Ulcxd01QWWh4b1ZjV1paaUM1VnF0VTBpcUcwMmROSExqRWZxQVIwNVFiYmFTR1cwcUxHN3h4aGl1WXl0d0lhTjh6aEJEZVQ4YkRuQlVUSHd3dkd2Z0o1SXFHMG9iNjhGRmhFdXBFdmJkaFAzc0xtV3BFc1phZ3VUb3pid0dDUFhVSWpmQlkvL0lnUkZ4SkdEQ1BqWS80UkU3dndqMytsUjEwaUcyaEtnM1ZnQ2s0Z0ZoSm02TG1vTDU1c2wyOE9Hb0NQNzB0UTJzNDhMWkVlOUxMV0JROHl1MEE5S3dlYklZaUF3UisxS1I3OWxaR0x0MjZaTHlUWTVhb09ELzRuTGpEbnhMRzFuNXhuOTFMWUx1dWdheGlQdGdJN2NRRmJiTEpFRkJmRVUzUndrUzIwZ3hsMytnMFRwYklhNWpZdEJHcXdaZU5TejdpakV2YzhxRGxyVFRtMXdKWEpQOUJuT0tJSUhYUmUxVlVFWHpXRThFdXdZdTVXb05paG1yQ2hZTXFDTXBUWlFRb2piOEdBOTZEa3lRNURKdUQxdDJ0US9udmNSd1NKeTRReHJhckJrMkl6dzNOZmJXM3JPelJzL043OWxRWE9TVG1wYkpPSEpkR08rbXpEQzAwVnR0VVFYQVlseTBnZ1BWbHNjN0ltYkJ2K0xnNHZrcVEyQVlmbU0wVnRnSVdVQ0k4SHlCZUdicFZlRTVtYmlDYlNhL1EraTNFQ0l5SlNLTmExNEpyRXZuQ09pbWRwV0MxS3hOS1NZRzVjL1R4ZTFMWVR2UkM1M1EyaVlWNVBVaHF5dnNRb0pMMWdrVjIwQTlKOUd0WVVJdmtrMEN3aU45UHlkeDZTY1lQSjVGU3FQK3ZrbnBIRGNxTWJzdWNUUWJEdHh2RlgxNUtrTkhwSUh1Z3I5U0FYUWhFVHJwN1lvQzEvNE5CZ1JTRXBJWldmQklMNFRZWVpzdFFGZ2FweEd5M1Z0ZFRWUkFZSWtsb0h0OWJ1VkdITjVlTnR0N3ozeU5NRS9GZENqaGVBY0ViSElwSWZhQnJQakhkMmt3Ui8wUUQzOXBKZWhxOGFtOFhXa0hlWjZTYldaSmttazZIT296YzZTZXZLL3k5V1htbkNIdTVpNC9Jak5jb3ZBaG01c1RDbTdGbEhlM053V2NiNUhZY3l3RWF4SWxDMXZPY1QyQ2x4VnhrNVJCV3lKSUpLaGg5b0d3SjEySnMzeGg0eTlUK3FwdHRmaGUvV2lQRklKSElnZW5NYVY0VmVBakx2S2xhbk4vdVBYWmVNSkVnbXVOcUZPb0RCdVQrNVNkaTFYRk5Qd3NwVnJCaExrR3hnM2FVR3ZwV01vdFQwL3N1ZktYRVVyVzlhRUk5OGJCUXZMR3FZNHZxMk9LN3huUkNMUkNxK1AybExnZXlXTzRBcUNxdVBNSjRWZmlPQWJvRlJ0ZHNaa295MmN5MksyVTlCcU9qQkNxa1NGNy9iY1dwSlYrTldyVXo1Qk5zMWZ3MWZ2eFc2K0ROVkJiZkRBVFJCRXMzajZrbTJsUVhxcXpSOUo4OG9odWtvTEtYVkVwTlEyRm1ra2VxcFJHd0NoV1JaaVN3eGJudTJNbnE5b09tRENNMjhKQkE3TU9zYU1nTElQaU92UmxZRUUyVVhPVktxdEJBbC9zUkEwTWZJMDhpREZRRSsxQVRTaXRZWFFIdlJHbjNzSmI2NDhNdHlERW83bHF3MkFGQXRwT1VBek5qYkNDeURaQ1pJcVM4N3ZjVjNjVXM5b2owSjNNbTNUQkhZQjdYT3U0Q2dRUWJBNDNBUWl3ckF4eUE1OTFUWWZ2ZDk0ektPNUM0MFJjNXM2Sk5XV2htUU10RVp6cWExL1dWTnRrUFIwM2MrMXRScjlFWDN3aVBlb2F3bUMwRGVMdFRCbEpKN1B5eUE0L3l5NXA0N3F3VnZZa1dUUDBVNXRTR2x0ZThzRjIwR1dZc21iT1daOTFXYkdSdC8zd0l1L2o4WGkrZDExUERqcWdEU3dwbDhVdFJWMTlHZWxyNU1jK1NPZ0ozVS9JeFl6YVdsREpwRzduVDFiS1gwQ2FONGp5Q1J1R2w1eE9yVlFacEVJQjVQOXRjK1Z4OGNGdnMxdUczdjBkRS9WY0R4U1J5ZTFBV1NlWUdmN2RIY1RWTlNNVzcvSHk2azZVMGN0NjBCVFc1R3JMa2tzYWFvbWZweFk5OVoyL0VkY0Z2ZmEvdVcrMHNzUmkxZUM1c1c2REdsRmEyR2JFai8wdUduRmFpc2doVFpNemdwdm1INUQ5V2xTbFdYUFFvQjZxYzFFS3Q2MitIVDFEZE1id3JOSUpTdXR3K1dvTFNtRVBBeWxxODBUQnBpSkpsSURrQlpJckowVFNTcUtOL1FaUjhkaFRtcE81MWl4TWxtaXlqV05uQ3BQTTFyRGRPNnlxZEsreHBHY1VtbHdRb2RlYWdQOWVTcEJra3NhOEZUVVFwcWR3RVlKdFlrTE04dzh4Z3lpRjhYamtZUExoZVdEdklic1FVZnM1Qmg5cytMMXRJWFdCa2ViWUM0anJ6Yk5SNXkzNW1vTGd6UWhpU3RSWGsrMUFUaGZRb3FidytTcDdYNmtZTmRsYjdiYW9KN2RjaDVXeHNnY1N2RHRWQTZUdlpza0hpdVBMSzdZSjhFSHFGWm1QbGdUR0lXMUtkZHhtL3pzbnZ1b3psRGJTSjU2NGk2czR1YUdxMW9nYW1Wc1lxc05tVW5kS2g2OFRWMUJEWDhlTE9POUh1S3dxY3RsVXZZQy9oSzNSTnl1RVMzcjdzcUlyazRYVngzVlQyMEFMUWJCQXZKdGNhbk4rekt0QWlKUmJhbG9LNVZYN3pUditSZkM5cFErVUxGbW9rT0JqTHNJQ2pXQTlSY2ducnJpaUtxYTRsaWhJeHFsVUFDUWptb0R3ektWVkFMbXJZVGFXeUE2Zm1temhCMTRWRnZDb09MMmxsRm8yd0ZuclprbGx0Y1JRZmkvd21HbHVoSVNuMWVjZTdCMnZrLy9nSnJRVkFETW9hRUJBVW03Wlk3YWVOV1dpbmdQYWZqQ2l0RlRiV0FIejNvaGVEMUF6cnE3U0x0UkdzcTJ0eUZobURSbUlpRmJBK2J5bmVjeFlYb0lwVWFmYVVyY21vcWxrYkpscFc1MURqUFg2K3lEVFA5MVZSc1l6bFhxL0Q3a1RYR3FiUXpTS2sxbnE4MTdrTEs2NFA1Y1hrN0JsNUQrQWorSkhvVDRWY1RJbkFaSVVDdzVPbkNTSVcxMGFFVXI4SmloZnhsaDdjTUVvcm5mUXgzVHVMT2JVRVVTd1pMQjlpdlNxejBpOW9reVl2ZDEybjI0UDgvNkRlL2diVVEwVDYrUjJKdkQ1YUV4Y1VNYTFLUVRrcG5HNFJsMk1FeHFXYlhSbmdxT0xzUk9MUXVoR05kNENUVkNhWU80M2RRZjkxREJ4T0lLbms1Y0JnRW5LSTdZdHMyblZXcmpXTEJxTXVuZlo2NlcvSXh6aUFYcUJyak0yRE5idCtjWG4yeHVybzZJeUczT2FpOWVNMkZEbk1xNVptdDVraTVSdzlBWFlxVldTYkVUV3NtYXNjZldTeGlHOXhEMlYwc1VIUkJuVFdWR3kxMHkxYnFBNExaTUc4ZFpEdzB5WnZtNmhPSWZURFB4ajV3V0tHRndvTlF4TGNBY3pSQ0I3WlFsN01PYVc4NmRyMTFJRGdXb0thaXFIcEpITEFjdlJaL1ZqRndQZFFTSkRabURKQTcyb1g2L2ZjcUpIdHFOVm5haWZVMHB5YWJsWWNETlJLdXhDUDgycWkxOEVEbEdvWTB6WWdnS0dqOUhiRzZSS0hYMlFxUDNVWDNZVXlNWTgrc04wTHBKTWpFVk5mUjdoeDJVamhDeUxJV3lSTG9taVB5NnZ1SlZKY2o0ZUpGbWdnbTlnaVE3NnA1bXRoblZqeGpzbCtKdUx4Sm9zVmxCdmVCYVJzN2Y0a1hMSzQvMkdJYmptU0haQnp6RzB5c2VwU1I3NWlhQjZJcWowZUZVSytCeU9Fb0ZJZGxSZEJ3bnRrbjlkRERWSjJJdVo4OGF2SUMxcUxvV3VDc0JCVk5jdnpDcnlwYkJKdXpKbFlmcGZieTNhN1dGdlpRdjI1VTBQb255ajkvbDdMMFRxSXQ5QTJEZWZCSjJ4U2V1S0Z6RitBV3VGZEN1NE5XaElYWTdxNkJZaThVZlU0R3JON0FTaXBmNlo4Q1ZVNXdrTkVrRnpwWlVFNklKYnAydFZScXBmOHdzYVg5b2VqbFh6WEoxMUR2R3c1TzREY09wUHZYWlhvdnlSdTFadGlramhqblVzN2RPRTZ5Q2NLV002dUpvbkdzUmhOWnIxUDlHMGdwZlFZaXZrQXFscW9uSjJMUnN6Nmk4UlY3WjlUNlV2QTgzTWNzU2hkSzZNc2xtdzl5WTBkeGNVWWFJTXJLbDR3dTRRdW5pTm1ibndDMUpRdnM2cmlGMzBzNjlvbkZXNHQ0bWlZOUJKaU43YjJLYWpQb2VsSnZscFl6bzZkWDlyZzNUSzNVUlRBMWdORFQyd1Zrays1T0tTcGFYZzhTRlZGdkRwQ1NscVlwVmJ6bktweXozWFBHYXVTdThLc05qNkRtNE9LYkl3WVZORVJGTlZmTzF0WE81bml2RzhhRVF5R3lqekVVTURCUVRrRXRLUHdqTzZvUSsxT0E2SktvZUd5SG1Nd2JGQmdhcU1NVkFqbysrYW13c0JnYVM3SEFYUUxPZWxKM0xZbUFnRC9OWmg0OTZPV1ZGWndNRExZa0tUeGVDKzNXTzFjUEFJRHJKbUlrYUFFbitINmM0THZodWJCNHRBQUFBQUVsRlRrU3VRbUNDIi8+CjwvZGVmcz4KPC9zdmc+Cg==" width="139" height="32" alt="TomoRise"><span id="workspace-label">Teacher Workspace</span></div>
+      <div class="identity"><span id="profile-initials" class="avatar small">SC</span><span id="profile-name">Sarah Chen</span></div>
+    </div>
+  </header>
+  <div class="demo-bar">
+    <div class="shell demo-inner">
+      <span class="demo-label"><i></i>Prototype</span>
+      <nav aria-label="Prototype view" class="view-switch">
+        <button type="button" data-view-to="teacher" aria-current="page">Teacher</button>
+        <button type="button" data-view-to="parent">Parent</button>
+        <button type="button" data-view-to="cs">CS Team</button>
+      </nav>
+      <button type="button" class="link reset" id="reset">Reset demo</button>
+    </div>
+  </div>
+
+  <main class="shell page" id="teacher" aria-labelledby="teacher-title">
+    <div class="breadcrumb">Completed lessons <span aria-hidden="true">/</span> Lesson Memo</div>
+    <div class="page-heading">
+      <div><h1 id="teacher-title" tabindex="-1">Lesson Memo</h1><p>Record what Mia learned and prepare for her next lesson.</p></div>
+      <button type="button" class="button" id="preview"><svg class="icon" aria-hidden="true"><use href="#icon-eye"/></svg>Preview recap</button>
+    </div>
+    <section class="lesson-banner" aria-label="Completed lesson">
+      <div class="lesson-person"><span class="avatar student" aria-hidden="true">MR</span><div><h2>Mia Rivera</h2><p>Grade 4 · Math · Paid lesson</p></div></div>
+      <div class="lesson-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg><div><strong>Wed, Dec 23, 2026</strong><small>4:00–4:45 PM Pacific</small></div></div>
+      <span class="badge green"><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg>Completed</span>
+    </section>
+    <div class="teacher-layout">
+      <form id="memo" class="stack">
+        <section class="card" aria-labelledby="teaching-title">
+          <header class="card-head"><span class="icon-tile yellow"><svg class="icon" aria-hidden="true"><use href="#icon-note"/></svg></span><div><h2 id="teaching-title">What happened in class</h2><p>These learning notes are shared with the parent.</p></div></header>
+          <div class="card-body stack">
+            <div class="field"><strong id="covered-label" class="field-label">What we covered</strong><p id="covered" class="notice" aria-labelledby="covered-label"></p></div>
+            <div class="field"><label for="feedback">Tutor feedback <span class="required" aria-hidden="true">*</span></label><textarea id="feedback" name="feedback" rows="2" required placeholder="Share one specific observation about Mia’s work."></textarea></div>
+            <div class="field"><label for="practice">Suggested practice <small>Optional</small></label><textarea id="practice" name="practice" rows="2" placeholder="Suggest a short activity the family can try at home."></textarea></div>
+            <div class="stack lesson-material">
+              <div class="field"><h3 class="field-label">Lesson material</h3><div class="material-preview" id="bound-material"></div></div>
+              <details id="material-change">
+                <summary>Used a different material?</summary>
+                <div class="stack material-change-fields">
+                  <div class="field"><label for="actual">Material used today</label><select id="actual" name="actual"></select></div>
+                  <div class="field" id="external-field" hidden><label for="external">Name of the material</label><input id="external" name="external" placeholder="e.g. School worksheet on factor pairs"></div>
+                </div>
+              </details>
+              <div class="stack material-feedback">
+                <label class="check-control"><input type="checkbox" id="send-material-feedback" name="sendMaterialFeedback" aria-controls="material-feedback-fields"><span>Send feedback to the Curriculum Team</span></label>
+                <div class="field" id="material-feedback-fields" hidden>
+                  <label for="material-note">Feedback on the assigned material</label>
+                  <textarea id="material-note" name="materialNote" rows="2" placeholder="Share the page or activity and what could be improved." aria-describedby="material-feedback-hint"></textarea>
+                  <p class="private" id="material-feedback-hint"><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg>For the Curriculum Team.</p>
+                </div>
+                <p class="private" id="material-feedback-status" role="status" hidden>Curriculum feedback saved in this demo.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="progress-title">
+          <header class="card-head"><span class="icon-tile blue"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span><div><h2 id="progress-title">Material progress</h2><p>Set up the next lesson.</p></div></header>
+          <div class="card-body stack">
+            <div class="field"><label for="advance">Next lesson material <span id="next-material-time"></span></label><select id="advance" name="advance">
+              <option value="auto">Follow the lesson sequence</option>
+              <option value="continue">Continue current material</option>
+              <option value="choose">Choose another material</option>
+              <option value="later">Decide later</option>
+            </select></div>
+            <div class="field" id="custom-field" hidden><label for="custom">Choose next material</label><select id="custom" name="custom"></select></div>
+            <div class="material-preview" id="recommendation" aria-live="polite"></div>
+            <div class="field"><label for="handoff">Handoff note <small>Optional</small></label><input id="handoff" name="handoff" placeholder="e.g. Continue from page 7, question 3"></div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="follow-title">
+          <header class="card-head"><span class="icon-tile blue"><svg class="icon" aria-hidden="true"><use href="#icon-bubble"/></svg></span><div><h2 id="follow-title">CS follow-up</h2><p>Ask the CS Team to handle a specific issue.</p></div></header>
+          <div class="card-body stack">
+            <label class="check-control"><input type="checkbox" id="request" name="request"><span>Request CS follow-up</span></label>
+            <div class="stack" id="cs-fields" hidden>
+              <div class="field"><label for="issue">What happened?</label><textarea id="issue" name="issue" rows="2" placeholder="Describe the issue or the parent’s request."></textarea></div>
+              <div class="field"><label for="action">What should CS do?</label><textarea id="action" name="action" rows="2" placeholder="Describe the action you need CS to take."></textarea></div>
+              <p class="private"><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg>Visible to the teacher and CS Team.</p>
+            </div>
+            <div id="task-feedback" hidden></div>
+          </div>
+        </section>
+
+        <div class="form-actions">
+          <span id="memo-status" class="muted">Not submitted</span>
+          <div class="actions"><button type="button" class="button" id="save">Save draft</button><button type="submit" class="button primary">Submit memo <svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button></div>
+        </div>
+      </form>
+      <aside class="stack context" aria-label="Lesson context">
+        <section class="card context-card">
+          <h2>Next lesson</h2>
+          <p class="next-date"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg><time id="next-lesson-time" datetime="2026-12-29T08:00:00+08:00">Mon, Dec 28 · 4:00 PM Pacific</time></p>
+          <div class="progress-line">
+            <div class="progress-step"><i></i><div><small>Planned for this lesson</small><strong>Factor Pairs Lab</strong><p>Unit 2 · Lesson 1</p></div></div>
+            <div class="progress-step next"><i></i><div><small id="next-label">Suggested for next lesson</small><strong id="next-title"></strong><p id="next-description"></p></div></div>
+          </div>
+          <button type="button" class="link next-link" id="prep-preview">View next lesson prep <svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button>
+        </section>
+        <section class="card context-card">
+          <h2>Submission status</h2>
+          <dl class="outcomes" id="outcomes"></dl>
+        </section>
+        <section class="example">
+          <strong>Try an example</strong>
+          <p>Load a standard lesson or a schoolwork request that needs CS follow-up.</p>
+          <div class="example-actions"><button type="button" data-example="standard" class="button">Standard lesson</button><button type="button" data-example="schoolwork" class="button">Schoolwork</button></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <main class="shell page" id="parent" aria-label="Parent preview" hidden></main>
+  <main class="shell page" id="cs" aria-label="CS Team preview" hidden></main>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <footer class="shell footer">Demo data is saved in this browser.</footer>
+  <script>
+const materials = [
+  {
+    id: 'pairs', unit: 2, lesson: 1, name: 'Factor Pairs Lab',
+    coverage: 'Use arrays to find factor pairs and explain how multiplication can check each pair.'
+  },
+  {
+    id: 'multiples', unit: 2, lesson: 2, name: 'Multiples Mission',
+    coverage: 'Identify multiples of a number and describe patterns in skip counting.'
+  },
+  {
+    id: 'fractions', unit: 3, lesson: 1, name: 'Fractions on a Number Line',
+    coverage: 'Divide a number line into equal parts and locate fractions between 0 and 1.'
+  }
+];
+const storageKey = 'tomorise-paid-lesson-memo-v1';
+const plannedMaterial = materials[0];
+const materialById = id => materials.find(material => material.id === id);
+const materialPosition = material => `Unit ${material.unit} · Lesson ${material.lesson}`;
+const recapLesson = {
+  student: 'Mia Rivera',
+  tutor: 'Sarah Chen',
+  tutorInitials: 'SC',
+  subject: 'Math',
+  grade: 'Grade 4',
+  startsAt: '2026-12-23T16:00:00-08:00',
+  endsAt: '2026-12-23T16:45:00-08:00',
+  timeZone: 'America/Los_Angeles'
+};
+
+function recapSchedule(lesson) {
+  const start = new Date(lesson.startsAt);
+  const end = new Date(lesson.endsAt);
+  const date = new Intl.DateTimeFormat('en-US', {
+    weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: lesson.timeZone
+  });
+  const time = new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric', minute: '2-digit', timeZoneName: 'short', timeZone: lesson.timeZone
+  });
+  const millisecondsPerMinute = 60_000;
+  return {
+    date: date.format(start),
+    time: time.formatRange(start, end),
+    duration: (end - start) / millisecondsPerMinute
+  };
+}
+
+function publicMaterial(actual) {
+  const material = materialById(actual);
+  return material?.name || (actual === 'parent' ? 'Parent-provided material' : '');
+}
+
+function buildPublicRecap(memo) {
+  return {
+    covered: materialById(memo.actual)?.coverage || '', feedback: memo.feedback, practice: memo.practice,
+    material: publicMaterial(memo.actual)
+  };
+}
+
+function publishedRecap(submitted) {
+  const recap = submitted.publicRecap;
+  return { ...recap, material: recap.material ?? publicMaterial(submitted.memo?.actual) };
+}
+
+function emptyMemo() {
+  return {
+    feedback: '', practice: '', actual: plannedMaterial.id, external: '',
+    sendMaterialFeedback: false, materialNote: '',
+    advance: 'auto', custom: '', handoff: '', request: false, issue: '', action: ''
+  };
+}
+
+function examples() {
+  return {
+    standard: {
+      ...emptyMemo(),
+      feedback: 'Mia found all the factor pairs of 12 on her own. Drawing an array helped her find a pair she had missed for 18.',
+      practice: 'Choose the number 24 and draw a rectangle for each of its factor pairs.'
+    },
+    schoolwork: {
+      ...emptyMemo(),
+      feedback: 'We worked on Mia’s school worksheet. She used multiplication to check the first two problems and drew an array to explain the third.',
+      practice: 'Ask Mia to use an array to explain one problem from the worksheet.',
+      actual: 'parent',
+      external: 'School worksheet on multiplication and factors',
+      handoff: 'Return to Factor Pairs Lab. Start with the opening example.',
+      request: true,
+      issue: 'The family would like help with the remaining school worksheet questions.',
+      action: 'Please ask the family for the full worksheet and the remaining question numbers before the next lesson.'
+    }
+  };
+}
+
+function nextMaterial(memo) {
+  const used = materialById(memo.actual);
+  if (memo.advance === 'later') return { title: 'To be arranged', note: 'Decide before the next lesson' };
+  if (memo.advance === 'choose') {
+    const chosen = materialById(memo.custom);
+    return materialSuggestion(chosen, 'Selected by tutor');
+  }
+  if (memo.advance === 'continue') {
+    return materialSuggestion(used || plannedMaterial, 'Continue current material');
+  }
+  if (!used) return materialSuggestion(plannedMaterial, 'Return to the original plan');
+  const next = materials[materials.indexOf(used) + 1];
+  return materialSuggestion(next, next ? 'Next in sequence' : 'End of the current sequence');
+}
+
+function materialSuggestion(material, reason) {
+  return material
+    ? { title: material.name, note: `${materialPosition(material)} · ${reason}` }
+    : { title: 'No next material selected', note: reason };
+}
+
+function emptyStore() {
+  return { draft: null, submitted: null, task: null };
+}
+
+function readStore() {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey)) || emptyStore();
+  } catch {
+    return emptyStore();
+  }
+}
+
+function submitMemo(store, memo) {
+  const publicRecap = buildPublicRecap(memo);
+  const submitted = { memo, publicRecap, prep: nextMaterial(memo) };
+  const curriculumFeedback = memo.sendMaterialFeedback
+    ? { materialId: plannedMaterial.id, note: memo.materialNote }
+    : store.curriculumFeedback;
+  const previous = store.task;
+  const task = memo.request ? {
+    id: 'CS-1042',
+    status: previous?.status || 'Open',
+    issue: memo.issue,
+    action: memo.action,
+    result: previous?.result || ''
+  } : previous;
+  return { draft: null, submitted, task, curriculumFeedback };
+}
+
+</script>
+  <script>
+function escapeText(value) {
+  return String(value).replace(/[&<>"']/g, symbol => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[symbol]);
+}
+
+function icon(name) {
+  return `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
+}
+
+function badge(label, tone = '') {
+  return `<span class="badge ${tone}">${escapeText(label)}</span>`;
+}
+
+function recapDetails(recap, lesson) {
+  const schedule = recapSchedule(lesson);
+  const material = recap.material
+    ? `<div>${icon('book')}<div><dt>Lesson material</dt><dd>${escapeText(recap.material)}</dd></div></div>`
+    : '';
+  return `<aside class="recap-details card"><h2>Lesson details</h2><dl>
+    <div>${icon('calendar')}<div><dt>Date &amp; time</dt><dd>${escapeText(schedule.date)}<small>${escapeText(schedule.time)}</small></dd></div></div>
+    <div>${icon('clock')}<div><dt>Scheduled duration</dt><dd>${schedule.duration} minutes</dd></div></div>
+    ${material}</dl></aside>`;
+}
+
+function recapCopy(recap, lesson) {
+  const covered = recap.covered ? `<section class="recap-learning card">
+    <h2>Lesson focus</h2><p>${escapeText(recap.covered)}</p></section>` : '';
+  const feedback = recap.feedback ? `<section class="recap-feedback card">
+    <h2>A note from your tutor</h2>
+    <figure><blockquote><p>${escapeText(recap.feedback)}</p></blockquote>
+    <figcaption><span class="avatar small" aria-hidden="true">${escapeText(lesson.tutorInitials)}</span>
+    <span>${escapeText(lesson.tutor)}<small>TomoRise tutor</small></span></figcaption></figure></section>` : '';
+  const practice = recap.practice ? `<section class="recap-practice">
+    <span class="icon-tile yellow">${icon('pencil')}</span><div>
+    <h2>Try it at home</h2><p>${escapeText(recap.practice)}</p></div></section>` : '';
+  const empty = '<p class="recap-learning card muted">Add learning notes to see them in the recap.</p>';
+  return `<div class="recap-copy">${covered + feedback + practice || empty}</div>`;
+}
+
+function recapArticle(recap, preview = false) {
+  const lesson = recapLesson;
+  const title = preview
+    ? '<h3 class="recap-title">Lesson recap</h3>'
+    : '<h1 class="recap-title" id="parent-title" tabindex="-1">Lesson recap</h1>';
+  return `<article class="recap-report">
+    <header class="recap-hero"><div class="recap-hero-copy">
+      <span class="recap-class">${escapeText(lesson.subject)} · ${escapeText(lesson.grade)}</span>
+      ${title}<p>${escapeText(lesson.student)}</p>
+    </div><div class="recap-art" aria-hidden="true"><span>${icon('book')}</span></div></header>
+    <div class="recap-layout">${recapCopy(recap, lesson)}${recapDetails(recap, lesson)}</div>
+  </article>`;
+}
+
+function renderPast(published) {
+  const recapTile = published
+    ? `<button id="open-recap" class="tile open" type="button">${icon('note')}<span><strong>Lesson recap</strong><small>See what Mia learned</small></span>${icon('next')}</button>`
+    : `<div class="tile">${icon('note')}<span><strong>Lesson recap</strong><small>In preparation</small></span></div>`;
+  return `<div class="recap-wrap stack">
+    <div><div class="breadcrumb">My Account <span aria-hidden="true">/</span> Past</div>
+    <h1 id="parent-title" tabindex="-1">Mia’s Math lessons</h1></div>
+    <div class="past-tab">Past</div>
+    <article class="card past-card"><div class="past-meta"><div>
+      <h2>Wed, Dec 23 · 4:00 PM</h2><p class="muted">Pacific time · Sarah Chen</p>
+    </div>${badge('Completed', 'green')}</div>
+    <div class="tiles">${recapTile}<div class="tile">${icon('book')}<span><strong>Homework</strong><small>Not assigned</small></span></div></div>
+    </article></div>`;
+}
+
+function renderRecap(recap) {
+  return `<div class="recap-page">
+    <button class="link back" type="button" id="back-to-past">${icon('back')} Back to Past</button>
+    ${recapArticle(recap)}</div>`;
+}
+
+function taskTone(task) {
+  if (task.status === 'Completed') return 'green';
+  return task.status === 'In progress' ? 'blue' : 'gold';
+}
+
+function renderTask(task) {
+  const canStart = task.status === 'Open';
+  const complete = task.status === 'Completed';
+  const resolution = complete
+    ? `<div class="notice"><strong>Resolution</strong><p>${escapeText(task.result)}</p></div>`
+    : `<form id="resolve-task" class="stack">
+      <div class="field"><label for="resolution">Resolution note</label><textarea id="resolution" rows="2" required placeholder="Share the outcome with the teacher."></textarea></div>
+      <div class="actions"><button class="button primary" type="submit">Mark completed</button></div>
+    </form>`;
+  const controls = canStart
+    ? '<div class="actions"><button class="button primary" id="start-task" type="button">Start follow-up</button></div>'
+    : resolution;
+  return `<article class="card cs-content stack">
+    <div class="past-meta"><div><h2>${task.id} · Mia Rivera</h2><p class="muted">Math · Dec 23 · Requested by Sarah Chen</p></div>
+      ${badge(task.status, taskTone(task))}</div>
+    <dl class="cs-detail"><dt>What happened?</dt><dd>${escapeText(task.issue)}</dd><dt>Requested action</dt><dd>${escapeText(task.action)}</dd></dl>
+    ${controls}</article>`;
+}
+
+function renderQueue(task) {
+  const empty = `<article class="card empty-state"><span class="icon-tile blue">${icon('inbox')}</span>
+    <h2>No follow-up requests</h2><p class="muted">Submitted requests from the teacher appear here.</p></article>`;
+  return `<div class="cs-panel"><div class="breadcrumb">CS Workspace <span aria-hidden="true">/</span> Follow-up queue</div>
+    <div class="page-heading"><div><h1 id="cs-title" tabindex="-1">Follow-up queue</h1><p>Review and respond to requests from tutors.</p></div></div>
+    ${task ? renderTask(task) : empty}</div>`;
+}
+
+function renderOutcomes(store) {
+  const recap = store.submitted ? badge('Published', 'green') : badge('In preparation');
+  const progress = store.submitted ? badge('Saved', 'green') : badge('Pending');
+  const cs = store.task ? badge(store.task.status, taskTone(store.task)) : badge('No request');
+  return `<div><dt>Lesson recap</dt><dd>${recap}</dd></div>
+    <div><dt>CS follow-up</dt><dd>${cs}</dd></div>
+    <div><dt>Material progress</dt><dd>${progress}</dd></div>`;
+}
+
+</script>
+  <script>
+const select = selector => document.querySelector(selector);
+const form = select('#memo');
+const dialog = select('#dialog');
+const fields = Object.keys(emptyMemo());
+const taskLabels = {
+  teacher: ['Teacher Workspace', 'SC', 'Sarah Chen'],
+  parent: ['My Account', 'MR', 'Mia Rivera'],
+  cs: ['CS Workspace', 'AL', 'Alex Lee']
+};
+const toastDuration = 3200;
+let store = readStore();
+let formStatus = 'Not submitted';
+let toastTimer;
+
+function showToast(message) {
+  clearTimeout(toastTimer);
+  select('#toast').textContent = message;
+  toastTimer = setTimeout(() => { select('#toast').textContent = ''; }, toastDuration);
+}
+
+function persist(nextStore) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(nextStore));
+  } catch {
+    showToast('Could not save. Your entries are still on this page.');
+    return false;
+  }
+  store = nextStore;
+  return true;
+}
+
+function readMemo() {
+  const data = new FormData(form);
+  const memo = Object.fromEntries(fields.map(name => [name, String(data.get(name) || '').trim()]));
+  memo.request = select('#request').checked;
+  memo.sendMaterialFeedback = select('#send-material-feedback').checked;
+  return memo;
+}
+
+function fillMemo(memo) {
+  const values = { ...emptyMemo(), ...memo };
+  fields.forEach(name => {
+    const control = form.elements.namedItem(name);
+    if (control.type === 'checkbox') control.checked = values[name];
+    else control.value = values[name];
+    control.setCustomValidity('');
+  });
+  select('#material-change').open = values.actual !== plannedMaterial.id;
+  syncForm();
+}
+
+function syncForm() {
+  const memo = readMemo();
+  select('#covered').textContent = buildPublicRecap(memo).covered || 'No teaching content is configured for this material.';
+  const isExternal = !materialById(memo.actual);
+  select('#external-field').hidden = !isExternal;
+  select('#external').required = isExternal;
+  select('#custom-field').hidden = memo.advance !== 'choose';
+  select('#custom').required = memo.advance === 'choose';
+  select('#cs-fields').hidden = !memo.request;
+  select('#issue').required = memo.request;
+  select('#action').required = memo.request;
+  select('#material-feedback-fields').hidden = !memo.sendMaterialFeedback;
+  const materialNote = select('#material-note');
+  materialNote.required = memo.sendMaterialFeedback;
+  materialNote.disabled = !memo.sendMaterialFeedback;
+  showMaterial(nextMaterial(memo));
+  select('#memo-status').textContent = formStatus;
+}
+
+function showMaterial(suggestion) {
+  select('#recommendation').innerHTML = `${icon('book')}<div><strong>${escapeText(suggestion.title)}</strong><small>${escapeText(suggestion.note)}</small></div>`;
+  select('#next-label').textContent = formStatus === 'Submitted' ? 'Saved for next lesson' : 'Suggested for next lesson';
+  select('#next-title').textContent = suggestion.title;
+  select('#next-description').textContent = suggestion.note;
+}
+
+function refreshOutcomes() {
+  select('#outcomes').innerHTML = renderOutcomes(store);
+  select('#material-feedback-status').hidden = !store.curriculumFeedback;
+  const task = store.task;
+  const panel = select('#task-feedback');
+  panel.hidden = !task;
+  panel.innerHTML = task ? `<div class="notice"><strong>${task.id} · ${task.status}</strong>
+    ${task.result ? `<p>${escapeText(task.result)}</p>` : ''}</div>` : '';
+}
+
+function openDialog(title, contents, variant = '') {
+  dialog.className = variant;
+  select('#dialog-content').innerHTML = `<h2 id="dialog-title">${title}</h2>${contents}
+    <form method="dialog" class="dialog-actions"><button class="button">Close</button></form>`;
+  dialog.showModal();
+}
+
+function openPreview() {
+  openDialog('Parent preview', recapArticle(buildPublicRecap(readMemo()), true), 'recap-dialog');
+}
+
+function openPrep() {
+  const submitted = store.submitted;
+  const details = submitted
+    ? `<section class="notice"><strong>${escapeText(submitted.prep.title)}</strong>
+        <p>${escapeText(submitted.prep.note)}</p>
+        ${submitted.memo.handoff ? `<p>${escapeText(submitted.memo.handoff)}</p>` : ''}</section>`
+    : '<p>No material progress has been submitted for this lesson yet.</p>';
+  openDialog('Next lesson prep', `<p class="muted">Mia Rivera · Math · Mon, Dec 28 · 4:00 PM Pacific</p>${details}`);
+}
+
+function switchView(view) {
+  const [workspace, initials, person] = taskLabels[view];
+  document.body.dataset.view = view;
+  select('#workspace-label').textContent = workspace;
+  select('#profile-initials').textContent = initials;
+  select('#profile-name').textContent = person;
+  Object.keys(taskLabels).forEach(name => {
+    select(`#${name}`).hidden = name !== view;
+    const control = select(`[data-view-to="${name}"]`);
+    if (name === view) control.setAttribute('aria-current', 'page');
+    else control.removeAttribute('aria-current');
+  });
+  if (view === 'parent') select('#parent').innerHTML = renderPast(Boolean(store.submitted));
+  if (view === 'cs') select('#cs').innerHTML = renderQueue(store.task);
+  select(`#${view}-title`).focus();
+  window.scrollTo(0, 0);
+}
+
+function saveDraft() {
+  if (!persist({ ...store, draft: readMemo() })) return;
+  formStatus = 'Draft saved';
+  syncForm();
+  showToast('Draft saved.');
+}
+
+function validateMemo(memo) {
+  fields.forEach(name => {
+    const control = form.elements.namedItem(name);
+    const missing = control.required && !memo[name];
+    control.setCustomValidity(missing ? 'Please complete this field.' : '');
+  });
+  return form.reportValidity();
+}
+
+function onSubmit(event) {
+  event.preventDefault();
+  const memo = readMemo();
+  if (!validateMemo(memo) || !persist(submitMemo(store, memo))) return;
+  formStatus = 'Submitted';
+  syncForm();
+  refreshOutcomes();
+  showToast('Memo submitted. The parent recap is now available.');
+}
+
+function onInput(event) {
+  event.target.setCustomValidity('');
+  formStatus = 'Unsaved changes';
+  syncForm();
+}
+
+function updateTask(changes) {
+  if (!persist({ ...store, task: { ...store.task, ...changes } })) return;
+  refreshOutcomes();
+  select('#cs').innerHTML = renderQueue(store.task);
+  select('#cs-title').focus();
+}
+
+function resolveTask(event) {
+  event.preventDefault();
+  const resolution = select('#resolution');
+  const result = resolution.value.trim();
+  if (!result) {
+    resolution.setCustomValidity('Please enter a resolution note.');
+    resolution.reportValidity();
+    return;
+  }
+  updateTask({ status: 'Completed', result });
+}
+
+function showParentRecap() {
+  select('#parent').innerHTML = renderRecap(publishedRecap(store.submitted));
+  select('#parent-title').focus();
+}
+
+function onRoleClick(event) {
+  const button = event.target.closest('button');
+  if (button?.id === 'open-recap') showParentRecap();
+  if (button?.id === 'back-to-past') switchView('parent');
+  if (button?.id === 'start-task') updateTask({ status: 'In progress' });
+}
+
+function resetDemo() {
+  if (!window.confirm('Clear this browser’s saved prototype data?')) return;
+  if (!persist(emptyStore())) return;
+  formStatus = 'Not submitted';
+  fillMemo(emptyMemo());
+  refreshOutcomes();
+  switchView('teacher');
+  showToast('Demo reset.');
+}
+
+const options = materials.map(material =>
+  `<option value="${material.id}">${materialPosition(material)} · ${material.name}</option>`).join('');
+select('#actual').innerHTML = options + '<option value="parent">Parent-provided material</option><option value="other">Other material</option>';
+select('#custom').innerHTML = '<option value="">Select material</option>' + options;
+const nextLessonBeijingTime = select('#next-lesson-time').dateTime.slice(0, 16).replace('T', ' ');
+select('#next-material-time').textContent = `(${nextLessonBeijingTime} Beijing time)`;
+select('#bound-material').innerHTML = `${icon('book')}<div><strong>${escapeText(plannedMaterial.name)}</strong><small>${escapeText(materialPosition(plannedMaterial))}</small></div>`;
+formStatus = store.draft ? 'Draft saved' : store.submitted ? 'Submitted' : formStatus;
+fillMemo(store.draft || store.submitted?.memo || emptyMemo());
+refreshOutcomes();
+
+form.addEventListener('input', onInput);
+form.addEventListener('submit', onSubmit);
+select('#save').addEventListener('click', saveDraft);
+select('#preview').addEventListener('click', openPreview);
+select('#prep-preview').addEventListener('click', openPrep);
+select('#reset').addEventListener('click', resetDemo);
+select('#parent').addEventListener('click', onRoleClick);
+select('#cs').addEventListener('click', onRoleClick);
+select('#cs').addEventListener('submit', resolveTask);
+select('#cs').addEventListener('input', event => event.target.setCustomValidity(''));
+document.querySelectorAll('[data-view-to]').forEach(button =>
+  button.addEventListener('click', () => switchView(button.dataset.viewTo)));
+document.querySelectorAll('[data-example]').forEach(button => button.addEventListener('click', () => {
+  formStatus = 'Example loaded';
+  fillMemo(examples()[button.dataset.example]);
+  select('#feedback').focus();
+  showToast('Example loaded. Review and submit to see the results.');
+}));
+
+</script>
+</body>
+</html>
